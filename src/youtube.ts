@@ -96,9 +96,16 @@ export async function youtube(box: HTMLElement, id: string, on: { end(): void; e
   return {
     kind: 'youtube',
     time() {
+      // Before the song and during an advertisement the player is neither playing nor paused,
+      // and its clock is not the song's.
+      if (state !== 1 && state !== 2) return base;
       const raw = p.getCurrentTime() || 0;
       const now = performance.now();
-      if (state !== 1) return raw;
+      if (state === 2) {
+        base = raw;
+        baseAt = now;
+        return raw;
+      }
       const running = base + (now - baseAt) / 1000;
       if (raw !== lastRaw) {
         lastRaw = raw;
